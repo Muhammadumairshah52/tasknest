@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskNest</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0b1220;color:#fff}
+header{padding:16px;background:#111c33;display:flex;justify-content:space-between;position:sticky;top:0}
+.logo{font-size:24px;font-weight:bold;color:#22c55e}.wallet{background:#1e293b;padding:8px 14px;border-radius:20px}
+main{padding:14px;max-width:600px;margin:auto;padding-bottom:95px}
+.card{background:#16233f;border-radius:16px;padding:16px;margin:13px 0}
+.ad{background:#1e293b;border:2px dashed #475569;border-radius:12px;padding:18px;text-align:center;color:#94a3b8;margin:12px 0}
+button{background:#22c55e;color:#fff;border:0;padding:12px;border-radius:12px;font-weight:bold;width:100%;margin-top:9px}
+.blue{background:#2563eb}.red{background:#dc2626}button:disabled{background:#475569}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111c33;display:flex;justify-content:space-around;padding:10px}
+nav span{cursor:pointer;text-align:center;font-size:12px}
+.page{display:none}.active{display:block}.big{font-size:38px;font-weight:bold;color:#facc15}
+</style></head><body>
+<header><div class="logo">🪺 TaskNest</div><div class="wallet">🪙 <b id="coins">0</b></div></header>
+<main>
+<div class="ad">📢 اشتہار کی جگہ<br><small>AdMob / AdSense یہاں لگے گا</small></div>
+
+<section id="home" class="page active">
+<div class="card"><h2>روز کا بونس</h2><button onclick="daily()">50 کوائن لو</button></div>
+<div class="card"><h2>🎡 روز کا Spin</h2><p class="big" id="wheel">?</p><button onclick="spin()">Spin گھماؤ</button></div>
+<div class="card"><h2>📺 اشتہار دیکھو، کوائن لو</h2><button onclick="timed(this,30,100)">30 سیکنڈ دیکھو، 100 کوائن</button></div>
+<h3>آج کے کام</h3><div id="taskList"></div>
+</section>
+
+<section id="invite" class="page"><div class="card">
+<h2>👥 دوست بلاؤ</h2><p>2 دوست = 200 کوائن<br>4 دوست = 500 کوائن<br>10 دوست = 1500 کوائن</p>
+<button onclick="shareApp()">اپنا لنک بھیجو</button></div></section>
+
+<section id="client" class="page">
+<div class="card"><h2>💼 Client، کام کرواؤ</h2>
+<p>⏰ کام 24 سے 72 گھنٹے کے اندر پورا ہو جائے گا، اللہ کے حکم سے۔</p>
+<select id="pkg" onchange="calc()">
+<option value="youtube">YouTube 1000 سبسکرائبر، 7000 روپے</option>
+<option value="tiktokF">TikTok 1000 فالوورز، 3000 روپے</option>
+<option value="tiktokL">TikTok 1000 لائک، 1200 روپے</option>
+<option value="insta">Instagram 1000 فالوورز، 3500 روپے</option>
+<option value="fb">Facebook 1000 فالوورز، 3000 روپے</option>
+<option value="web">ویب سائٹ 100 ریویو، 2500 روپے</option>
+<option value="game">گیم ٹیسٹنگ 100 بندے، 5000 روپے</option>
+<option value="app">ایپ ریویو 100 بندے، 3000 روپے</option>
+</select>
+<input id="jobLink" placeholder="اپنے چینل / اکاؤنٹ کا لنک">
+<textarea id="jobDetail" placeholder="اور کچھ بتانا ہے تو لکھو"></textarea>
+<div class="card" id="calcBox"></div>
+<p>پیسے پہلے Admin کے EasyPaisa / JazzCash پر بھیجو، پھر کام لگے گا۔</p>
+<button onclick="submitJob()">کام جمع کرواؤ</button></div>
+<div class="card"><h3>تمہارے کام</h3><div id="clientJobs"></div></div>
+</section>
+
+<section id="walletPage" class="page">
+<div class="card"><h2>👛 والٹ</h2><p class="big">🪙 <span id="coins2">0</span></p><p>1000 کوائن = 100 روپے</p></div>
+<div class="card"><h2>پیسے نکالو</h2>
+<select id="method"><option>EasyPaisa</option><option>JazzCash</option></select>
+<input id="number" placeholder="موبائل نمبر"><input id="amount" type="number" placeholder="کتنے روپے؟">
+<button onclick="withdraw()">درخواست بھیجو</button><p id="wMsg"></p></div>
+<div class="card"><h3>حساب</h3><ul id="history"></ul></div>
+</section>
+
+<section id="admin" class="page">
+<div class="card"><h2>🔐 Admin Panel</h2>
+<input id="adminPass" type="password" placeholder="Admin پاس ورڈ">
+<button onclick="adminLogin()">کھولو</button></div>
+<div id="adminBox" style="display:none">
+<div class="card"><h3>نیا کام لگاؤ</h3>
+<select id="aType"><option>YouTube سبسکرائب کرو</option><option>TikTok فالو کرو</option>
+<option>TikTok لائک کرو</option><option>Instagram فالو کرو</option><option>Facebook فالو کرو</option>
+<option>ویب سائٹ ریویو دو</option><option>گیم ٹیسٹ کرو</option><option>ایپ ریویو دو</option></select>
+<input id="aTitle" placeholder="کام کا نام"><input id="aLink" placeholder="Client کا لنک">
+<input id="aReward" type="number" placeholder="ہر بندے کو کوائن">
+<button onclick="addTask()">کام لگا دو</button></div>
+<div class="card"><h3>Client کے کام اور تمہارا حصہ</h3><div id="adminJobs"></div></div>
+<div class="card"><h3>لگے کام</h3><div id="adminTasks"></div></div>
+</div></section>
+
+<div class="ad">📢 اشتہار کی جگہ<br><small>AdMob / AdSense یہاں لگے گا</small></div>
+</main>
+
+<nav>
+<span onclick="showPage('home')">🏠<br>کام</span>
+<span onclick="showPage('invite')">👥<br>Invite</span>
+<span onclick="showPage('client')">💼<br>Client</span>
+<span onclick="showPage('walletPage')">👛<br>والٹ</span>
+<span onclick="showPage('admin')">🔐<br>Admin</span>
+</nav>
+
+<script>
+const PKG={
+youtube:{name:'YouTube 1000 سبسکرائبر',count:1000,price:7000,admin:2000,per:50},
+tiktokF:{name:'TikTok 1000 فالوورز',count:1000,price:3000,admin:900,per:21},
+tiktokL:{name:'TikTok 1000 لائک',count:1000,price:1200,admin:360,per:8},
+insta:{name:'Instagram 1000 فالوورز',count:1000,price:3500,admin:1050,per:24},
+fb:{name:'Facebook 1000 فالوورز',count:1000,price:3000,admin:900,per:21},
+web:{name:'ویب سائٹ 100 ریویو',count:100,price:2500,admin:750,per:175},
+game:{name:'گیم ٹیسٹنگ 100 بندے',count:100,price:5000,admin:1500,per:350},
+app:{name:'ایپ ریویو 100 بندے',count:100,price:3000,admin:900,per:210}
+};
+let coins=+localStorage.coins||0;
+let history=JSON.parse(localStorage.history||'[]');
+let tasks=JSON.parse(localStorage.tasks||'null')||[
+{type:'YouTube سبسکرائب کرو',title:'چینل سبسکرائب کرو',link:'https://youtube.com',reward:50},
+{type:'TikTok فالو کرو',title:'TikTok فالو کرو',link:'https://tiktok.com',reward:21},
+{type:'گیم ٹیسٹ کرو',title:'گیم کھیلو، خرابی بتاؤ',link:'https://example.com',reward:350}
+];
+let jobs=JSON.parse(localStorage.jobs||'[]');
+let done=JSON.parse(localStorage.done||'[]');
+function save(){localStorage.coins=coins;localStorage.history=JSON.stringify(history);localStorage.tasks=JSON.stringify(tasks);localStorage.jobs=JSON.stringify(jobs);localStorage.done=JSON.stringify(done);draw()}
+function draw(){
+document.getElementById('coins').innerText=coins;document.getElementById('coins2').innerText=coins;
+document.getElementById('history').innerHTML=history.map(x=>'<li>'+x+'</li>').join('');
+document.getElementById('taskList').innerHTML=tasks.map((t,i)=>`<div class="card"><small>${t.type}</small><h3>${t.title}</h3><p>🪙 ${t.reward} کوائن</p><button class="blue" onclick="window.open('${t.link}','_blank')">لنک کھولو</button><button ${done.includes(i)?'disabled':''} onclick="finish(${i})">${done.includes(i)?'ہو گیا':'ہو گیا، کوائن لو'}</button></div>`).join('');
+let jh=jobs.map(j=>`<div class="card"><b>${j.name}</b><p>${j.link}</p><p>کل ${j.price} روپے، Admin کا حصہ ${j.admin} روپے، لوگوں کا ${j.price-j.admin} روپے</p></div>`).join('')||'ابھی کوئی کام نہیں';
+document.getElementById('clientJobs').innerHTML=jh;document.getElementById('adminJobs').innerHTML=jh;
+document.getElementById('adminTasks').innerHTML=tasks.map((t,i)=>`<p>${t.title} <button class="red" onclick="tasks.splice(${i},1);save()">ہٹاؤ</button></p>`).join('');
+calc();
+}
+function calc(){let p=PKG[pkg.value];calcBox.innerHTML=`<b>${p.name}</b><br>Client دے گا: ${p.price} روپے<br>ہر بندے کو: ${p.per} کوائن<br>وقت: 24 سے 72 گھنٹے`}
+function add(n,w){coins+=n;history.unshift('+'+n+' کوائن، '+w);save();alert(n+' کوائن مل گئے')}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function daily(){let t=new Date().toDateString();if(localStorage.daily==t)return alert('آج کا بونس ہو چکا');localStorage.daily=t;add(50,'روز کا بونس')}
+function timed(b,s,r){b.disabled=true;let t=s;let x=setInterval(()=>{b.innerText=t+' سیکنڈ';t--;if(t<0){clearInterval(x);b.disabled=false;b.innerText='انعام لو';b.onclick=()=>add(r,'اشتہار')}},1000)}
+function spin(){let t=new Date().toDateString();if(localStorage.spin==t)return alert('آج کا Spin ہو چکا');localStorage.spin=t;let p=[10,20,50,0,100,200],n=0;let x=setInterval(()=>{wheel.innerText=p[Math.floor(Math.random()*p.length)];n++;if(n>16){clearInterval(x);if(+wheel.innerText)add(+wheel.innerText,'Spin')}},100)}
+function finish(i){done.push(i);add(tasks[i].reward,tasks[i].title)}
+function shareApp(){if(navigator.share)navigator.share({title:'TaskNest',url:location.href});else prompt('لنک کاپی کرو',location.href)}
+function submitJob(){if(!jobLink.value)return alert('لنک لگاؤ');let p=PKG[pkg.value];jobs.unshift({...p,link:jobLink.value});save();alert('کام جمع ہو گیا، پیسے بھیجنے کے بعد 24 سے 72 گھنٹے میں پورا ہوگا')}
+function adminLogin(){if(adminPass.value!='MS401240')return alert('پاس ورڈ غلط ہے');adminBox.style.display='block';alert('Admin کھل گیا')}
+function addTask(){if(!aTitle.value||!aLink.value)return alert('نام اور لنک لکھو');tasks.unshift({type:aType.value,title:aTitle.value,link:aLink.value,reward:+aReward.value||50});done=[];save();alert('کام لگ گیا')}
+function withdraw(){let a=+amount.value;if(!number.value||!a)return alert('نمبر اور رقم لکھو');if(coins<a*10)return alert((a*10)+' کوائن چاہئیں');coins-=a*10;history.unshift(a+' روپے کی درخواست '+method.value+' '+number.value);save();wMsg.innerText='درخواست جمع ہو گئی'}
+draw();
+</script></body></html>
